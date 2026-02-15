@@ -11,7 +11,7 @@ node_modules
 .env.*
 backend/.env
 frontend/.env
-mobileapp/.env
+mobile_app/.env
 
 # =============================
 # Logs
@@ -34,10 +34,10 @@ coverage
 web-build
 
 # React Native / Expo
-mobileapp/.expo
-mobileapp/.expo-shared
-mobileapp/android
-mobileapp/ios
+mobile_app/.expo
+mobile_app/.expo-shared
+mobile_app/android
+mobile_app/ios
 
 # =============================
 # Database / Local Files
