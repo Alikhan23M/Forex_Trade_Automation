@@ -1,0 +1,141 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String           @id @default(uuid())
+  email           String           @unique
+  password        String?
+  provider        String?          // 'local', 'google', 'github'
+  providerId      String?
+  name            String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  accounts        Account[]
+  trades          Trade[]
+  strategies      Strategy[]
+  scheduledTrades ScheduledTrade[]
+  riskSettings    RiskSettings?
+  executionLogs   TradeExecutionLog[]
+}
+
+model Account {
+  id            String     @id @default(uuid())
+  userId        String
+  broker        String     // 'oanda', 'interactive_brokers'
+  accountId     String
+  apiKey        String
+  environment   String     // 'practice', 'live'
+  balance       Float
+  currency      String
+  status        String     // 'active', 'disconnected'
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  user          User       @relation(fields: [userId], references: [id])
+  trades        Trade[]
+  scheduledTrades ScheduledTrade[]
+  executionLogs TradeExecutionLog[]
+}
+
+model Trade {
+  id            String     @id @default(uuid())
+  userId        String
+  accountId     String
+  pair          String
+  type          String     // 'BUY', 'SELL'
+  amount        Float
+  entryPrice    Float
+  currentPrice  Float?
+  stopLoss      Float?
+  takeProfit    Float?
+  status        String     // 'pending', 'scheduled', 'executed', 'closed', 'cancelled'
+  oandaOrderId  String?    // Store OANDA's order ID for tracking
+  openedAt      DateTime   @default(now())
+  closedAt      DateTime?
+  profit        Float?
+  user          User       @relation(fields: [userId], references: [id])
+  account       Account    @relation(fields: [accountId], references: [id])
+}
+
+model Strategy {
+  id              String   @id @default(uuid())
+  userId          String
+  name            String
+  description     String?
+  status          String   // 'active', 'paused', 'stopped'
+  pairs           String[] // JSON array of currency pairs
+  indicators      String   // JSON configuration
+  riskPerTrade    Float
+  maxDailyLoss    Float
+  tradesExecuted  Int      @default(0)
+  profitLoss      Float    @default(0)
+  winRate         Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model ScheduledTrade {
+  id            String     @id @default(uuid())
+  userId        String
+  accountId     String
+  pair          String
+  type          String     // 'BUY', 'SELL'
+  amount        Float
+  executionTime DateTime?
+  conditions    String?    // JSON array of conditions
+  stopLoss      Float?
+  takeProfit    Float?
+  enabled       Boolean    @default(true)
+  status        String     @default("pending") // 'pending', 'active', 'completed', 'failed'
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  user          User       @relation(fields: [userId], references: [id])
+  account       Account    @relation(fields: [accountId], references: [id])
+}
+
+model RiskSettings {
+  id                String  @id @default(uuid())
+  userId            String  @unique
+  maxRiskPerTrade   Float   @default(2)    // Percentage
+  maxDailyLoss      Float   @default(5)    // Percentage
+  maxOpenTrades     Int     @default(5)
+  emergencyStopEnabled Boolean @default(false)
+  user              User    @relation(fields: [userId], references: [id])
+}
+
+model MarketData {
+  id        String   @id @default(uuid())
+  pair      String   @unique
+  price     Float
+  high24h   Float
+  low24h    Float
+  volume24h Float
+  timestamp DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TradeExecutionLog {
+  id          String   @id @default(uuid())
+  tradeId     String?
+  scheduledTradeId String?
+  userId      String
+  accountId   String
+  pair        String
+  type        String
+  amount      Float
+  price       Float
+  status      String   // 'success', 'failed', 'cancelled'
+  message     String?
+  executedAt  DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id])
+  account     Account  @relation(fields: [accountId], references: [id])
+}

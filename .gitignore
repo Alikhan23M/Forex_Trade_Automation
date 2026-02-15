@@ -1,0 +1,78 @@
+# =============================
+# Node Modules (All Projects)
+# =============================
+node_modules
+**/node_modules
+
+# =============================
+# Environment Files
+# =============================
+.env
+.env.*
+backend/.env
+frontend/.env
+mobileapp/.env
+
+# =============================
+# Logs
+# =============================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =============================
+# Build Outputs
+# =============================
+dist
+build
+coverage
+.next
+.expo
+.expo-shared
+web-build
+
+# React Native / Expo
+mobileapp/.expo
+mobileapp/.expo-shared
+mobileapp/android
+mobileapp/ios
+
+# =============================
+# Database / Local Files
+# =============================
+*.sqlite
+*.db
+backup.sql
+
+# =============================
+# Docker
+# =============================
+docker-data
+postgres-data
+redis-data
+
+# =============================
+# IDE / Editor
+# =============================
+.vscode
+.idea
+*.swp
+
+# =============================
+# OS Files
+# =============================
+.DS_Store
+Thumbs.db
+
+# =============================
+# Testing
+# =============================
+coverage
+*.lcov
+
+# =============================
+# Qoder
+# =============================
+.qoder
